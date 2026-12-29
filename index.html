@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Brodo Primordiale</title>
+<meta name="claude:search" content="Brodo Primordiale è un gioco di cucina combinatoria: si mescolano ingredienti, si lavorano con 50 strumenti e si timbrano i piatti con i timbri di 203 paesi per ottenerne le versioni nazionali. Da 23 ingredienti si arriva a oltre 3.000 voci tra ingredienti, preparazioni e piatti reali, più combinazioni generate senza fine. Banco su cui trascinare, dispensa, comande, ricettario e passaporto; tema scuro o chiaro, italiano e inglese. Food crafting game in the combination (alchemy) genre, with kitchen tools and country stamps.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<svg id="sprite" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false"></svg>
+
+<div id="boot" class="boot">
+  <div class="boot-pot" aria-hidden="true"><span></span><span></span><span></span></div>
+  <p id="boot-text">Accendo i fornelli…</p>
+</div>
+
+<div id="app" class="app" hidden>
+  <header class="bar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M4 15h24a2 2 0 0 1 2 2c0 6.6-6.3 11-14 11S2 23.600 2 17a2 2 0 0 1 2-2z" fill="var(--accent)"/>
+        <path d="M2.500 18.500h27" stroke="var(--bar)" stroke-width="1.600" opacity=".35"/>
+        <path d="M11 11c-2-2 2-3 0-5.500M16 11c-2-2 2-3 0-5.500M21 11c-2-2 2-3 0-5.500" fill="none" stroke="var(--bar-ink)" stroke-width="1.800" stroke-linecap="round"/>
+      </svg>
+      <span class="brand-name">Brodo Primordiale</span>
+    </div>
+    <div class="gauges" id="gauges"></div>
+    <nav class="bar-nav">
+      <button class="bar-btn" id="btn-cookbook" type="button"></button>
+      <button class="bar-btn" id="btn-passport" type="button"></button>
+      <button class="bar-btn" id="btn-help" type="button"></button>
+      <button class="bar-btn" id="btn-settings" type="button"></button>
+      <claude-share></claude-share>
+    </nav>
+  </header>
+
+  <main class="stage" id="stage" data-tab="pantry">
+    <aside class="dock" id="dock" aria-label="Strumenti">
+      <div class="panel-head"><span class="panel-title" id="dock-title"></span><span class="panel-count" id="dock-count"></span></div>
+      <div class="dock-grid" id="dock-grid"></div>
+    </aside>
+
+    <section class="mid">
+      <div class="rail" id="rail" aria-label="Comande"></div>
+      <div class="board" id="board">
+        <div class="coach" id="coach"></div>
+        <div class="board-tools">
+          <button class="ghost-btn" id="btn-clear" type="button"></button>
+        </div>
+        <div class="status" id="status" aria-live="polite"></div>
+      </div>
+      <div class="stamps" id="stamps" aria-label="Timbri">
+        <div class="stamps-head"><span class="panel-title" id="stamps-title"></span><span class="panel-count" id="stamps-count"></span>
+          <input class="mini-search" id="stamps-search" type="search" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="stamps-strip" id="stamps-strip"></div>
+      </div>
+    </section>
+
+    <aside class="pantry" id="pantry" aria-label="Dispensa">
+      <div class="panel-head"><span class="panel-title" id="pantry-title"></span><span class="panel-count" id="pantry-count"></span></div>
+      <div class="pantry-tools">
+        <input class="search" id="search" type="search" autocomplete="off" spellcheck="false">
+        <div class="kinds" id="kinds" role="tablist"></div>
+        <div class="selects">
+          <select id="dept" aria-label="Reparto"></select>
+          <select id="sort" aria-label="Ordine"></select>
+        </div>
+      </div>
+      <div class="pantry-list" id="pantry-list"></div>
+    </aside>
+
+    <nav class="tabs" id="tabs">
+      <button type="button" data-tab="pantry"></button>
+      <button type="button" data-tab="tools"></button>
+      <button type="button" data-tab="stamps"></button>
+    </nav>
+  </main>
+</div>
+
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<div id="modal-root"></div>
+
+<script src="js/grammar.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/i18n.js"></script>
+<script src="data/icons.js"></script>
+<script src="data/desc.js"></script>
+<script src="data/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
