@@ -201,7 +201,7 @@ claude-share, claude-comment, claude-people { flex: none; align-self: center; --
 .tool.ghost, .stamp.ghost { position: fixed; z-index: 90; pointer-events: none; box-shadow: var(--shadow-2); transform: rotate(-4deg) scale(1.08); width: 62px; }
 .stamp.ghost { width: 52px; }
 
-.bchip { position: absolute; z-index: 1; touch-action: none; animation: pop .22s cubic-bezier(.2, 1.5, .4, 1); }
+.bchip { position: absolute; width: max-content; z-index: 1; touch-action: none; animation: pop .22s cubic-bezier(.2, 1.5, .4, 1); }
 .bchip.is-drag { opacity: .28; }
 .bchip.is-sel { box-shadow: var(--ring), var(--shadow-1); z-index: 2; }
 .bchip.drop-hot { box-shadow: 0 0 0 2px var(--accent), var(--shadow-1); border-color: var(--accent); }
@@ -291,7 +291,7 @@ select { height: 28px; padding: 0 6px; border: 1px solid var(--line); border-rad
 .btn.danger { background: var(--bad); border-color: var(--bad); color: #fff; }
 .btn.small { height: 28px; padding: 0 10px; font-size: 12.5px; }
 
-.unlock { width: min(430px, 100%); padding: 0 0 16px; text-align: center; background: var(--paper); color: var(--paper-ink); border-radius: 4px; box-shadow: var(--shadow-2); animation: print .45s cubic-bezier(.2, .9, .3, 1); font-family: var(--font-mono); }
+.unlock { width: min(430px, 100%); max-height: calc(100vh - 36px); max-height: calc(100dvh - 36px); overflow-y: auto; scrollbar-width: thin; padding: 0 0 16px; text-align: center; background: var(--paper); color: var(--paper-ink); border-radius: 4px; box-shadow: var(--shadow-2); animation: print .45s cubic-bezier(.2, .9, .3, 1); font-family: var(--font-mono); }
 @keyframes print { from { transform: translateY(-40px); clip-path: inset(0 0 100% 0); } to { transform: none; clip-path: inset(0 0 0 0); } }
 .unlock-band { padding: 9px 12px; background: var(--bar); color: var(--accent); font-size: 12px; letter-spacing: .22em; text-transform: uppercase; }
 .unlock-icon { display: grid; place-items: center; width: 104px; height: 104px; margin: 18px auto 10px; border-radius: 50%; background: #e7e2d3; }
@@ -380,19 +380,25 @@ textarea { width: 100%; min-height: 70px; padding: 8px; border: 1px solid var(--
   .bar-btn span { display: none; }
   .bar-btn { padding: 0 9px; }
 }
-@media (max-width: 820px) {
+/* phones: upright, or on their side (short and wide) */
+@media (max-width: 820px), (min-width: 560px) and (max-width: 1000px) and (max-height: 500px) {
   .bar { gap: 8px; padding: 0 8px; height: 46px; }
-  .brand-name { font-size: 17px; letter-spacing: .05em; }
+  .brand { flex: 0 1 auto; min-width: 28px; }
+  .brand-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 17px; letter-spacing: .05em; }
+  .bar-nav { margin-left: auto; }
   .gauge:nth-child(n+2) { display: none; }
   /* --low: the pantry under the counter. dvh follows the browser's own bars, which vh ignores on phones. */
   :root { --low: 42vh; }
   @supports (height: 1dvh) { :root { --low: 42dvh; } }
-  .stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto minmax(0, var(--low)); }
-  .mid { grid-row: 1; grid-template-rows: auto minmax(0, 1fr); }
-  .tabs { grid-row: 2; display: grid; grid-template-columns: repeat(3, 1fr); background: var(--bar); }
+  .stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto minmax(0, var(--low)); }
+  /* .mid steps aside, so that its stamps can share the panel under the tabs with the pantry and the tools */
+  .mid { display: contents; }
+  .rail { grid-area: 1 / 1; min-width: 0; background: linear-gradient(180deg, var(--bar-2) 0 9px, transparent 9px), var(--counter); }
+  .board { grid-area: 2 / 1; min-width: 0; min-height: 0; }
+  .tabs { grid-area: 3 / 1; display: grid; grid-template-columns: repeat(3, 1fr); background: var(--bar); }
   .tabs button { height: 38px; border: 0; background: transparent; color: var(--bar-ink-2); font-family: var(--font-cond); font-weight: 700; font-size: 14px; letter-spacing: .1em; text-transform: uppercase; border-bottom: 3px solid transparent; }
   .tabs button[aria-selected="true"] { color: var(--bar-ink); border-bottom-color: var(--accent); }
-  .dock, .pantry, .stamps { grid-row: 3; grid-column: 1; display: none; border: 0; }
+  .dock, .pantry, .stamps { grid-area: 4 / 1; display: none; border: 0; }
   .stage[data-tab="pantry"] .pantry { display: flex; }
   .stage[data-tab="tools"] .dock { display: flex; }
   .stage[data-tab="stamps"] .stamps { display: grid; grid-template-columns: 1fr; grid-template-rows: auto 1fr; align-items: start; }
@@ -415,11 +421,45 @@ textarea { width: 100%; min-height: 70px; padding: 8px; border: 1px solid var(--
   .hint-list li { grid-template-columns: 1fr; gap: 4px; }
   .kv { grid-template-columns: 1fr; gap: 5px; }
 }
+/* no room for a whole counter in the bar: better none than a slice of one */
+@media (max-width: 480px) { .gauges { display: none; } }
 /* short phones: the counter needs the room more than the pantry, which scrolls */
 @media (max-width: 820px) and (max-height: 720px) {
   :root { --low: 36vh; }
   @supports (height: 1dvh) { :root { --low: 36dvh; } }
   .coach { top: 50%; gap: 4px; }
+}
+/* phones on their side: the counter on the left, the tabs and their panel on the right */
+@media (min-width: 560px) and (max-width: 1000px) and (max-height: 500px) {
+  .bar { height: 40px; }
+  .stage { grid-template-columns: minmax(0, 1fr) minmax(270px, 43%); grid-template-rows: auto minmax(0, 1fr); }
+  .tabs { grid-area: 1 / 2; align-self: stretch; align-items: end; border-left: 1px solid #000; }
+  .dock, .pantry, .stamps { grid-area: 2 / 2; border-left: 1px solid var(--line); }
+  .rail { gap: 8px; padding: 0 10px 4px; min-height: 40px; }
+  .ticket { width: auto; max-width: 190px; margin-top: 6px; padding: 7px 11px 12px; }
+  .ticket-top, .ticket-sub, .ticket-tags { display: none; }
+  .ticket-name { margin: 0; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rail-empty { margin: 14px 0 0; }
+  .pantry-tools { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 6px; padding: 7px 10px; }
+  .search { height: 30px; }
+  .selects { grid-column: 2; grid-row: 1; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .selects select { height: 30px; }
+  .kinds { grid-column: 1 / -1; }
+  .pantry-list { padding: 8px 10px 14px; }
+  .coach { top: 50%; gap: 4px; }
+  .toasts { left: 10px; bottom: 10px; width: min(300px, 52vw); }
+  .scrim { padding: 10px; }
+  .unlock { display: grid; grid-template-columns: 140px minmax(0, 1fr); grid-template-rows: auto auto auto auto 1fr; width: min(620px, 100%); padding: 0 0 12px; text-align: left; max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px); }
+  .unlock-band { grid-column: 1 / -1; text-align: center; padding: 6px 12px; }
+  .unlock-icon { grid-area: 2 / 1 / span 3; width: 84px; height: 84px; margin: 12px auto 0; }
+  .unlock-icon svg { width: 58px; height: 58px; }
+  .unlock h3, .unlock p, .unlock .by, .unlock-gifts { grid-column: 2; margin-left: 0; margin-right: 16px; }
+  .unlock h3 { margin-top: 12px; font-size: 25px; }
+  .unlock p { margin-top: 4px; }
+  .unlock-gifts { margin-top: 9px; padding-top: 8px; }
+  .unlock-gifts small { margin-bottom: 6px; }
+  .gift-row { justify-content: flex-start; max-height: 30vh; }
+  .unlock .btn { grid-area: 5 / 1; justify-self: center; align-self: start; margin-top: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
