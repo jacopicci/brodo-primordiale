@@ -296,14 +296,25 @@
   }
   function floatAt(ent, text, cls) {
     var f = html('<div class="float ' + (cls || '') + '"></div>'); f.textContent = text;
-    f.style.left = clamp(ent.dx + ent.el.offsetWidth / 2, 90, boardEl.clientWidth - 90) + 'px'; f.style.top = Math.max(30, ent.dy) + 'px';
     boardEl.appendChild(f); f.addEventListener('animationend', function () { f.remove(); });
+    placeFloat(f, ent);
     return f;
+  }
+  /* Keeps the whole bubble on the counter, whatever its text: call it again when the text changes. The CSS hangs
+     the bubble from its bottom centre and lifts it by 10px, 22px while it fades. */
+  function placeFloat(f, ent) {
+    var W = boardEl.clientWidth, H = boardEl.clientHeight, w = f.offsetWidth, h = f.offsetHeight, y = ent.dy;
+    if (f.classList.contains('hint')) {
+      var barBelow = ent.dy - 37 < 4, under = ent.dy + ent.el.offsetHeight + (barBelow ? 40 : 6) + h + 10;
+      y = under <= H - 4 ? under : ent.dy - (barBelow ? 0 : 34);
+    }
+    f.style.left = clamp(ent.dx + ent.el.offsetWidth / 2, w / 2 + 8, Math.max(w / 2 + 8, W - w / 2 - 8)) + 'px';
+    f.style.top = Math.max(h + 14, y) + 'px';
   }
   function hintFloat(ent, nmiss) {
     var first = nmiss.other.length ? t('hintOther') : t('hintMissing');
     var f = floatAt(ent, '', 'hint'); f.innerHTML = '💡 ' + esc(first) + ' <u>' + esc(t('hintReveal')) + '</u>';
-    f.style.top = Math.max(64, ent.dy + ent.el.offsetHeight + 62) + 'px';
+    placeFloat(f, ent);
     var stage = 0;
     f.addEventListener('click', function (e) {
       e.stopPropagation(); stage++; S.hints++;
@@ -312,15 +323,16 @@
       else {
         var m = nmiss.miss[0].missing, f2 = E.info(m), cls = f2 && f2.isa && f2.isa.length ? f2.isa[0] : null;
         line = (stage === 1 && cls && D.items[cls]) ? t('hintIngrKind', { name: nm(cls).toLowerCase() }) : t('hintIngr', { name: nm(m) });
-        if (stage === 1 && cls && D.items[cls]) { f.innerHTML = '💡 ' + esc(line) + ' <u>' + esc(t('hintReveal')) + '</u>'; restartAnim(f); return; }
+        if (stage === 1 && cls && D.items[cls]) { f.innerHTML = '💡 ' + esc(line) + ' <u>' + esc(t('hintReveal')) + '</u>'; placeFloat(f, ent); restartAnim(f); return; }
       }
-      f.textContent = '💡 ' + line; restartAnim(f); saveSoon();
+      f.textContent = '💡 ' + line; placeFloat(f, ent); restartAnim(f); saveSoon();
     });
   }
   function restartAnim(el) { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; }
   function renderCoach() {
     var show = !S.coach && board.length < 2;
     coachEl.hidden = !show;
+    $('#btn-clear').hidden = show || !board.length; /* nothing worth clearing yet, and on a phone it would cover the first tip */
     if (show && !coachEl.firstChild) coachEl.innerHTML = [1, 2, 3].map(function (i) { return '<div class="coach-step"><b>' + i + '</b><span>' + esc(t('coach' + i)) + '</span></div>'; }).join('');
   }
   function updateStatus() { statusEl.textContent = sel ? t('coachSel', { name: nm(sel.id) }) : (board.length ? t('coachIdle') : ''); }
